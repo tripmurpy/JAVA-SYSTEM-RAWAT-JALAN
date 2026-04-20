@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="RawatJalanJ2ME" default="build" basedir=".">
+    <property name="wtk.home" value="C:\WTK2.5.2" /> <!-- Update with the WTK installation path -->
+    <property name="src.dir" value="src" />
+    <property name="build.dir" value="build" />
+    <property name="classes.dir" value="${build.dir}/classes" />
+    <property name="preverified.dir" value="${build.dir}/preverified" />
+    <property name="bin.dir" value="bin" />
+    <property name="app.name" value="RawatJalan" />
+    <property name="midlet.class" value="RawatJalanMIDlet" />
+
+    <!-- WTK specific properties -->
+    <property name="wtk.cldc.version" value="1.1" />
+    <property name="wtk.midp.version" value="2.0" />
+    
+    <path id="j2me.classpath">
+        <pathelement location="${wtk.home}/lib/cldcapi11.jar" />
+        <pathelement location="${wtk.home}/lib/midpapi20.jar" />
+    </path>
+
+    <target name="init">
+        <mkdir dir="${build.dir}" />
+        <mkdir dir="${classes.dir}" />
+        <mkdir dir="${preverified.dir}" />
+        <mkdir dir="${bin.dir}" />
+    </target>
+
+    <target name="compile" depends="init">
+        <javac srcdir="${src.dir}" destdir="${classes.dir}" source="${wtk.cldc.version}" target="${wtk.cldc.version}" includeantruntime="false">
+            <classpath refid="j2me.classpath" />
+        </javac>
+    </target>
+
+    <target name="preverify" depends="compile">
+        <exec executable="${wtk.home}/bin/preverify.exe" failonerror="true">
+            <arg value="-classpath" />
+            <arg pathref="j2me.classpath" />
+            <arg value="-d" />
+            <arg path="${preverified.dir}" />
+            <arg path="${classes.dir}" />
+        </exec>
+    </target>
+
+    <target name="javadoc" depends="init">
+        <!-- Optional: Generate javadocs -->
+    </target>
+
+    <target name="package" depends="preverify">
+        <jar destfile="${bin.dir}/${app.name}.jar" basedir="${preverified.dir}">
+            <manifest>
+                <attribute name="MIDlet-1" value="${app.name}, , ${midlet.class}" />
+                <attribute name="MIDlet-Name" value="${app.name}" />
+                <attribute name="MIDlet-Vendor" value="Hospital System Inc." />
+                <attribute name="MIDlet-Version" value="1.0.0" />
+                <attribute name="MicroEdition-Configuration" value="CLDC-${wtk.cldc.version}" />
+                <attribute name="MicroEdition-Profile" value="MIDP-${wtk.midp.version}" />
+            </manifest>
+        </jar>
+    </target>
+
+    <target name="build" depends="package" description="Builds the full project including jar packaging." />
+
+    <target name="clean" description="Clean the builds">
+        <delete dir="${build.dir}" />
+        <delete dir="${bin.dir}" />
+    </target>
+</project>
