@@ -3,127 +3,82 @@ package ui;
 import javax.microedition.lcdui.*;
 import service.LoginService;
 
-/**
- * Login screen — clean, minimal, Google/Apple-inspired.
- *
- * Satu form untuk semua role.
- * Role otomatis terdeteksi dari email yang dimasukkan.
- */
-public class LoginForm extends Form implements CommandListener, ItemStateListener {
+public class LoginForm extends Form implements CommandListener {
 
-    private TextField txtEmail;
-    private TextField txtPassword;
+    private TextField txtUser;
+    private TextField txtPass;
     private Command cmdMasuk;
+    private Command cmdKembali;
 
     public LoginForm() {
-        super("");
+        super("Masuk");
 
-        // --- Branding header ---
-        StringItem logo = new StringItem(null, "\n");
-        append(logo);
+        setTicker(new Ticker("Masukkan username dan password Anda"));
 
-        StringItem brand = new StringItem(null, "Klinik Sehat Sejahtera");
-        brand.setFont(Font.getFont(
-            Font.FACE_PROPORTIONAL, Font.STYLE_BOLD, Font.SIZE_LARGE));
-        brand.setLayout(Item.LAYOUT_CENTER | Item.LAYOUT_NEWLINE_AFTER);
-        append(brand);
+        // Header
+        StringItem header = new StringItem(null,
+            "\nKlinik Sehat Sejahtera\n");
+        header.setFont(Font.getFont(Font.FACE_PROPORTIONAL, Font.STYLE_BOLD, Font.SIZE_LARGE));
+        header.setLayout(Item.LAYOUT_CENTER | Item.LAYOUT_NEWLINE_AFTER);
+        append(header);
 
-        StringItem tagline = new StringItem(null, "Sistem Rawat Jalan");
-        tagline.setFont(Font.getFont(
-            Font.FACE_PROPORTIONAL, Font.STYLE_PLAIN, Font.SIZE_SMALL));
-        tagline.setLayout(Item.LAYOUT_CENTER | Item.LAYOUT_NEWLINE_AFTER);
-        append(tagline);
+        StringItem sub = new StringItem(null, "Sistem Rawat Jalan\n");
+        sub.setFont(Font.getFont(Font.FACE_PROPORTIONAL, Font.STYLE_PLAIN, Font.SIZE_SMALL));
+        sub.setLayout(Item.LAYOUT_CENTER | Item.LAYOUT_NEWLINE_AFTER);
+        append(sub);
 
-        // --- Spacer ---
-        append(new Spacer(getWidth(), 12));
-
-        // --- Sign-in label ---
-        StringItem lblSignIn = new StringItem(null, "Masuk ke akun Anda");
-        lblSignIn.setFont(Font.getFont(
-            Font.FACE_PROPORTIONAL, Font.STYLE_BOLD, Font.SIZE_MEDIUM));
-        lblSignIn.setLayout(Item.LAYOUT_CENTER | Item.LAYOUT_NEWLINE_AFTER);
-        append(lblSignIn);
-
-        // --- Spacer ---
         append(new Spacer(getWidth(), 8));
 
-        // --- Email field ---
-        txtEmail = new TextField("Username", "", 64, TextField.ANY);
-        txtEmail.setLayout(Item.LAYOUT_EXPAND);
-        append(txtEmail);
+        // Fields
+        txtUser = new TextField("Username", "", 32, TextField.ANY);
+        txtUser.setLayout(Item.LAYOUT_EXPAND | Item.LAYOUT_NEWLINE_AFTER);
+        append(txtUser);
 
-        // --- Password field ---
-        txtPassword = new TextField("Password", "", 32, TextField.PASSWORD);
-        txtPassword.setLayout(Item.LAYOUT_EXPAND);
-        append(txtPassword);
+        txtPass = new TextField("Password", "", 32, TextField.PASSWORD);
+        txtPass.setLayout(Item.LAYOUT_EXPAND | Item.LAYOUT_NEWLINE_AFTER);
+        append(txtPass);
 
-        // --- Spacer ---
-        append(new Spacer(getWidth(), 8));
+        append(new Spacer(getWidth(), 6));
 
-        // --- Hint ---
+        // Hint
         StringItem hint = new StringItem(null,
-                "Admin: kel5 (abcd)\nPasien: dosen (hijk)");
-        hint.setFont(Font.getFont(
-            Font.FACE_PROPORTIONAL, Font.STYLE_ITALIC, Font.SIZE_SMALL));
+            "Admin : kel5 / abcd\n" +
+            "Pasien: dosen / hijk");
+        hint.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_PLAIN, Font.SIZE_SMALL));
         hint.setLayout(Item.LAYOUT_CENTER | Item.LAYOUT_NEWLINE_AFTER);
         append(hint);
 
-        // --- Command ---
-        cmdMasuk = new Command("Masuk", Command.OK, 1);
+        // Commands
+        cmdMasuk   = new Command("Masuk", Command.OK, 1);
+        cmdKembali = new Command("Kembali", Command.BACK, 2);
         addCommand(cmdMasuk);
+        addCommand(cmdKembali);
         setCommandListener(this);
-        setItemStateListener(this);
-
-        // Auto-focus Username field saat form ditampilkan
-        Display.getDisplay(ScreenManager.getMidlet()).callSerially(new Runnable() {
-            public void run() {
-                Display.getDisplay(ScreenManager.getMidlet()).setCurrentItem(txtEmail);
-            }
-        });
-    }
-
-    /**
-     * Berpindah otomatis dari Username ke Password setelah input.
-     */
-    public void itemStateChanged(Item item) {
-        if (item == txtEmail) {
-            String val = txtEmail.getString();
-            if (val != null && val.trim().length() > 0) {
-                // Pindah fokus ke Password
-                Display.getDisplay(ScreenManager.getMidlet()).setCurrentItem(txtPassword);
-            }
-        }
     }
 
     public void commandAction(Command c, Displayable d) {
         if (c == cmdMasuk) {
             doLogin();
+        } else if (c == cmdKembali) {
+            ScreenManager.show(new WelcomeForm());
         }
     }
 
     private void doLogin() {
-        String email = txtEmail.getString();
-        String pass  = txtPassword.getString();
+        String user = txtUser.getString().trim();
+        String pass = txtPass.getString().trim();
 
-        // Validasi kosong
-        if (email == null || email.trim().length() == 0) {
-            showError("Masukkan username Anda.");
-            return;
-        }
-        if (pass == null || pass.trim().length() == 0) {
-            showError("Masukkan password Anda.");
+        if (user.length() == 0 || pass.length() == 0) {
+            tampilError("Username dan password\ntidak boleh kosong.");
             return;
         }
 
-        // Cek kredensial
-        boolean ok = LoginService.login(email, pass);
-
-        if (!ok) {
-            showError("Email atau password salah.");
+        if (!LoginService.login(user, pass)) {
+            tampilError("Username atau password\nsalah. Coba lagi.");
+            txtPass.setString("");
             return;
         }
 
-        // Sukses — arahkan berdasarkan role
         if (LoginService.isAdmin()) {
             ScreenManager.show(new AdminDashboardForm());
         } else {
@@ -131,12 +86,8 @@ public class LoginForm extends Form implements CommandListener, ItemStateListene
         }
     }
 
-    /**
-     * Tampilkan pesan error sebagai Alert.
-     */
-    private void showError(String msg) {
-        Alert alert = new Alert("Gagal",
-            msg, null, AlertType.ERROR);
+    private void tampilError(String pesan) {
+        Alert alert = new Alert("Login Gagal", pesan, null, AlertType.ERROR);
         alert.setTimeout(3000);
         ScreenManager.showAlert(alert, this);
     }

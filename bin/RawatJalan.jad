@@ -1,8 +1,8 @@
-MIDlet-1: RawatJalanMIDlet,,RawatJalanMIDlet
-MIDlet-Jar-Size: 31549
+MIDlet-1: RawatJalan, , RawatJalanMIDlet
+MIDlet-Jar-Size: 31930
 MIDlet-Jar-URL: RawatJalan.jar
 MIDlet-Name: RawatJalan
-MIDlet-Vendor: Antigravity
+MIDlet-Vendor: Hospital System Inc.
 MIDlet-Version: 1.0.0
 MicroEdition-Configuration: CLDC-1.1
 MicroEdition-Profile: MIDP-2.0
