@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="RawatJalanJ2ME" default="build" basedir=".">
-    <property name="wtk.home" value="C:\WTK2.5.2" /> <!-- Update with the WTK installation path -->
+    <property name="wtk.home" value="C:\WTK2.5.2" /> <!-- Updated to user path -->
     <property name="src.dir" value="src" />
     <property name="build.dir" value="build" />
     <property name="classes.dir" value="${build.dir}/classes" />

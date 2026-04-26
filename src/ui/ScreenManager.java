@@ -1,5 +1,6 @@
 package ui;
 
+import javax.microedition.lcdui.Alert;
 import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Displayable;
 import javax.microedition.midlet.MIDlet;
@@ -16,7 +17,11 @@ public class ScreenManager {
     public static void show(Displayable d) {
         display.setCurrent(d);
     }
-    
+
+    public static void showAlert(Alert alert, Displayable next) {
+        display.setCurrent(alert, next);
+    }
+
     public static MIDlet getMidlet() {
         return midlet;
     }
