@@ -6,11 +6,10 @@ package service;
  */
 public class LoginService {
 
-    // Format: { email, password, role }
+    // Format: { username, password, role }
     private static final String[][] USERS = {
-        { "fauziah@user.id", "1234", "pasien" },
-        { "user@user.id",    "1234", "pasien" },
-        { "adminuser@12",    "admin", "admin"  }
+        { "kel5",  "abcd", "admin"  },
+        { "dosen", "hijk", "pasien" }
     };
 
     private static String currentUser;
@@ -19,14 +18,14 @@ public class LoginService {
     /**
      * Coba login. Return true kalau berhasil.
      */
-    public static boolean login(String email, String password) {
-        if (email == null || password == null) return false;
+    public static boolean login(String username, String password) {
+        if (username == null || password == null) return false;
 
-        String emailTrimmed = email.trim().toLowerCase();
-        String passTrimmed  = password.trim();
+        String userTrimmed = username.trim().toLowerCase();
+        String passTrimmed = password.trim();
 
         for (int i = 0; i < USERS.length; i++) {
-            if (USERS[i][0].equals(emailTrimmed)
+            if (USERS[i][0].equals(userTrimmed)
                     && USERS[i][1].equals(passTrimmed)) {
                 currentUser = USERS[i][0];
                 currentRole = USERS[i][2];

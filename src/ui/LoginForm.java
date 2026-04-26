@@ -9,7 +9,7 @@ import service.LoginService;
  * Satu form untuk semua role.
  * Role otomatis terdeteksi dari email yang dimasukkan.
  */
-public class LoginForm extends Form implements CommandListener {
+public class LoginForm extends Form implements CommandListener, ItemStateListener {
 
     private TextField txtEmail;
     private TextField txtPassword;
@@ -48,7 +48,7 @@ public class LoginForm extends Form implements CommandListener {
         append(new Spacer(getWidth(), 8));
 
         // --- Email field ---
-        txtEmail = new TextField("Email", "", 64, TextField.EMAILADDR);
+        txtEmail = new TextField("Username", "", 64, TextField.ANY);
         txtEmail.setLayout(Item.LAYOUT_EXPAND);
         append(txtEmail);
 
@@ -62,7 +62,7 @@ public class LoginForm extends Form implements CommandListener {
 
         // --- Hint ---
         StringItem hint = new StringItem(null,
-                "Pasien: email@user.id\nAdmin: adminuser@12");
+                "Admin: kel5 (abcd)\nPasien: dosen (hijk)");
         hint.setFont(Font.getFont(
             Font.FACE_PROPORTIONAL, Font.STYLE_ITALIC, Font.SIZE_SMALL));
         hint.setLayout(Item.LAYOUT_CENTER | Item.LAYOUT_NEWLINE_AFTER);
@@ -72,6 +72,27 @@ public class LoginForm extends Form implements CommandListener {
         cmdMasuk = new Command("Masuk", Command.OK, 1);
         addCommand(cmdMasuk);
         setCommandListener(this);
+        setItemStateListener(this);
+
+        // Auto-focus Username field saat form ditampilkan
+        Display.getDisplay(ScreenManager.getMidlet()).callSerially(new Runnable() {
+            public void run() {
+                Display.getDisplay(ScreenManager.getMidlet()).setCurrentItem(txtEmail);
+            }
+        });
+    }
+
+    /**
+     * Berpindah otomatis dari Username ke Password setelah input.
+     */
+    public void itemStateChanged(Item item) {
+        if (item == txtEmail) {
+            String val = txtEmail.getString();
+            if (val != null && val.trim().length() > 0) {
+                // Pindah fokus ke Password
+                Display.getDisplay(ScreenManager.getMidlet()).setCurrentItem(txtPassword);
+            }
+        }
     }
 
     public void commandAction(Command c, Displayable d) {
@@ -86,7 +107,7 @@ public class LoginForm extends Form implements CommandListener {
 
         // Validasi kosong
         if (email == null || email.trim().length() == 0) {
-            showError("Masukkan email Anda.");
+            showError("Masukkan username Anda.");
             return;
         }
         if (pass == null || pass.trim().length() == 0) {
