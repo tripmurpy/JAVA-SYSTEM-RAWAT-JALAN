@@ -22,6 +22,10 @@ public class ScreenManager {
         display.setCurrent(alert, next);
     }
 
+    public static Display getDisplay() {
+        return display;
+    }
+
     public static MIDlet getMidlet() {
         return midlet;
     }

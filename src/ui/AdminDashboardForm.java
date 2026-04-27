@@ -1,91 +1,113 @@
 package ui;
 
-import java.util.Vector;
 import javax.microedition.lcdui.*;
 import service.AntrianService;
 import service.LoginService;
+import java.util.Vector;
 import model.Antrian;
 
 /**
- * Dashboard utama — tampilkan ringkasan antrian hari ini
- * dan menu navigasi yang jelas.
+ * Admin Dashboard — expanded menu matching Stitch designs.
+ * Shows summary stats + menu items for Monitor, Pembayaran, Farmasi.
  */
 public class AdminDashboardForm extends Form implements CommandListener {
 
-    private Command cmdTambah;
-    private Command cmdDaftar;
-    private Command cmdKeluar;
+    private Command cmdMonitor;
+    private Command cmdPembayaran;
+    private Command cmdFarmasi;
+    private Command cmdLogout;
 
     public AdminDashboardForm() {
-        super("Rawat Jalan");
+        super("Admin Dashboard");
 
-        // --- Ticker running text ---
-        setTicker(new Ticker("Sistem Rawat Jalan — Klinik Sehat Sejahtera"));
-
-        // --- Header ringkasan ---
+        // ---- Get stats ----
         AntrianService svc = new AntrianService();
         Vector semua = svc.ambilSemuaAntrian();
-
-        int menunggu = 0;
-        int diperiksa = 0;
-        int selesai = 0;
+        int menunggu = 0, periksa = 0, selesai = 0;
         for (int i = 0; i < semua.size(); i++) {
             Antrian a = (Antrian) semua.elementAt(i);
-            String s = a.getStatus();
-            if ("Menunggu".equals(s))   menunggu++;
-            if ("Diperiksa".equals(s))  diperiksa++;
-            if ("Selesai".equals(s))    selesai++;
+            if ("Menunggu".equals(a.getStatus()))    menunggu++;
+            else if ("Diperiksa".equals(a.getStatus())) periksa++;
+            else if ("Selesai".equals(a.getStatus()))   selesai++;
         }
 
-        // Welcome — tampilkan email yang sedang login
-        String user = LoginService.getCurrentUser();
+        // ---- Admin Header ----
         StringItem header = new StringItem(null,
-            "Selamat Datang, Admin!\n" + (user != null ? user : "") + "\n");
-        header.setFont(Font.getFont(Font.FACE_PROPORTIONAL, Font.STYLE_BOLD, Font.SIZE_LARGE));
+            "\n"
+          + "  +== ADMIN DASHBOARD ==+\n"
+          + "  | Klinik Sehat        |\n"
+          + "  | Sejahtera           |\n"
+          + "  +---------------------+\n\n");
+        header.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_BOLD, Font.SIZE_MEDIUM));
+        header.setLayout(Item.LAYOUT_LEFT | Item.LAYOUT_NEWLINE_AFTER);
         append(header);
 
-        // Separator
-        append(new Spacer(getWidth(), 2));
-
-        // Status counters
-        StringItem lblStats = new StringItem("Antrian Hari Ini:", "");
-        lblStats.setFont(Font.getFont(Font.FACE_PROPORTIONAL, Font.STYLE_BOLD, Font.SIZE_MEDIUM));
-        append(lblStats);
-
+        // ---- Stats Card ----
         StringItem stats = new StringItem(null,
-            "  >> Menunggu  : " + menunggu + "\n"
-          + "  >> Diperiksa : " + diperiksa + "\n"
-          + "  >> Selesai   : " + selesai + "\n"
-          + "  >> Total     : " + semua.size() + "\n");
-        stats.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_PLAIN, Font.SIZE_MEDIUM));
+            "  +----  STATISTIK  -----+\n"
+          + "  | Menunggu  :  " + padNum(menunggu) + "       |\n"
+          + "  | Diperiksa :  " + padNum(periksa) + "       |\n"
+          + "  | Selesai   :  " + padNum(selesai) + "       |\n"
+          + "  | Total     :  " + padNum(semua.size()) + "       |\n"
+          + "  +---------------------+\n\n");
+        stats.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_PLAIN, Font.SIZE_SMALL));
+        stats.setLayout(Item.LAYOUT_LEFT | Item.LAYOUT_NEWLINE_AFTER);
         append(stats);
 
-        // Separator
-        append(new Spacer(getWidth(), 4));
+        // ---- Menu: Monitor Pasien ----
+        StringItem menu1 = new StringItem(null,
+            "  +---------------------+\n"
+          + "  | 1. Monitor Pasien   |\n"
+          + "  +---------------------+\n\n");
+        menu1.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_BOLD, Font.SIZE_MEDIUM));
+        menu1.setLayout(Item.LAYOUT_LEFT | Item.LAYOUT_NEWLINE_AFTER);
+        append(menu1);
 
-        // Info
-        StringItem hint = new StringItem(null, "Pilih menu di bawah:");
-        hint.setFont(Font.getFont(Font.FACE_PROPORTIONAL, Font.STYLE_ITALIC, Font.SIZE_SMALL));
-        append(hint);
+        // ---- Menu: Manage Pembayaran ----
+        StringItem menu2 = new StringItem(null,
+            "  +---------------------+\n"
+          + "  | 2. Kelola Bayar     |\n"
+          + "  +---------------------+\n\n");
+        menu2.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_BOLD, Font.SIZE_MEDIUM));
+        menu2.setLayout(Item.LAYOUT_LEFT | Item.LAYOUT_NEWLINE_AFTER);
+        append(menu2);
 
-        // --- Commands ---
-        cmdTambah  = new Command("+ Tambah", Command.SCREEN, 1);
-        cmdDaftar  = new Command("Daftar", Command.SCREEN, 2);
-        cmdKeluar  = new Command("Keluar", Command.EXIT, 3);
-        addCommand(cmdTambah);
-        addCommand(cmdDaftar);
-        addCommand(cmdKeluar);
+        // ---- Menu: Antrean Resep ----
+        StringItem menu3 = new StringItem(null,
+            "  +---------------------+\n"
+          + "  | 3. Antrean Resep    |\n"
+          + "  +---------------------+\n\n");
+        menu3.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_BOLD, Font.SIZE_MEDIUM));
+        menu3.setLayout(Item.LAYOUT_LEFT | Item.LAYOUT_NEWLINE_AFTER);
+        append(menu3);
+
+        // ---- Commands ----
+        cmdMonitor    = new Command("Monitor", Command.SCREEN, 1);
+        cmdPembayaran = new Command("Bayar", Command.SCREEN, 2);
+        cmdFarmasi    = new Command("Resep", Command.SCREEN, 3);
+        cmdLogout     = new Command("Logout", Command.BACK, 4);
+        addCommand(cmdMonitor);
+        addCommand(cmdPembayaran);
+        addCommand(cmdFarmasi);
+        addCommand(cmdLogout);
         setCommandListener(this);
     }
 
     public void commandAction(Command c, Displayable d) {
-        if (c == cmdTambah) {
-            ScreenManager.show(new BuatAntrianForm());
-        } else if (c == cmdDaftar) {
+        if (c == cmdMonitor) {
             ScreenManager.show(new DaftarAntrianForm());
-        } else if (c == cmdKeluar) {
+        } else if (c == cmdPembayaran) {
+            ScreenManager.show(new ManagePembayaranListForm());
+        } else if (c == cmdFarmasi) {
+            ScreenManager.show(new AntreanResepForm());
+        } else if (c == cmdLogout) {
             LoginService.logout();
-            ScreenManager.show(new LoginForm());
+            ScreenManager.show(new WelcomeForm());
         }
+    }
+
+    private String padNum(int n) {
+        if (n < 10)  return " " + n;
+        return String.valueOf(n);
     }
 }

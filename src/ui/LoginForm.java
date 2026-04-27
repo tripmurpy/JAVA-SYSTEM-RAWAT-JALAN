@@ -3,6 +3,10 @@ package ui;
 import javax.microedition.lcdui.*;
 import service.LoginService;
 
+/**
+ * Login screen — matches Stitch design #4 and #11.
+ * Clean login with clinic branding header, bordered text fields.
+ */
 public class LoginForm extends Form implements CommandListener {
 
     private TextField txtUser;
@@ -11,45 +15,67 @@ public class LoginForm extends Form implements CommandListener {
     private Command cmdKembali;
 
     public LoginForm() {
-        super("Masuk");
+        super("Login");
 
-        setTicker(new Ticker("Masukkan username dan password Anda"));
+        // ---- Clinic header ----
+        StringItem logo = new StringItem(null,
+            "\n"
+          + "      _____\n"
+          + "     |  +  |  Klinik\n"
+          + "     |_____|  Sehat\n"
+          + "              Sejahtera\n\n");
+        logo.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_BOLD, Font.SIZE_SMALL));
+        logo.setLayout(Item.LAYOUT_LEFT | Item.LAYOUT_NEWLINE_AFTER);
+        append(logo);
 
-        // Header
-        StringItem header = new StringItem(null,
-            "\nKlinik Sehat Sejahtera\n");
-        header.setFont(Font.getFont(Font.FACE_PROPORTIONAL, Font.STYLE_BOLD, Font.SIZE_LARGE));
-        header.setLayout(Item.LAYOUT_CENTER | Item.LAYOUT_NEWLINE_AFTER);
-        append(header);
-
-        StringItem sub = new StringItem(null, "Sistem Rawat Jalan\n");
-        sub.setFont(Font.getFont(Font.FACE_PROPORTIONAL, Font.STYLE_PLAIN, Font.SIZE_SMALL));
-        sub.setLayout(Item.LAYOUT_CENTER | Item.LAYOUT_NEWLINE_AFTER);
-        append(sub);
-
+        // ---- Separator ----
         append(new Spacer(getWidth(), 8));
 
-        // Fields
-        txtUser = new TextField("Username", "", 32, TextField.ANY);
+        // ---- Username field ----
+        StringItem lblUser = new StringItem(null, "  USERNAME\n");
+        lblUser.setFont(Font.getFont(Font.FACE_PROPORTIONAL, Font.STYLE_BOLD, Font.SIZE_SMALL));
+        lblUser.setLayout(Item.LAYOUT_LEFT | Item.LAYOUT_NEWLINE_AFTER);
+        append(lblUser);
+
+        txtUser = new TextField(null, "", 32, TextField.ANY);
         txtUser.setLayout(Item.LAYOUT_EXPAND | Item.LAYOUT_NEWLINE_AFTER);
         append(txtUser);
 
-        txtPass = new TextField("Password", "", 32, TextField.PASSWORD);
+        append(new Spacer(getWidth(), 6));
+
+        // ---- Password field ----
+        StringItem lblPass = new StringItem(null, "  PASSWORD\n");
+        lblPass.setFont(Font.getFont(Font.FACE_PROPORTIONAL, Font.STYLE_BOLD, Font.SIZE_SMALL));
+        lblPass.setLayout(Item.LAYOUT_LEFT | Item.LAYOUT_NEWLINE_AFTER);
+        append(lblPass);
+
+        txtPass = new TextField(null, "", 32, TextField.PASSWORD);
         txtPass.setLayout(Item.LAYOUT_EXPAND | Item.LAYOUT_NEWLINE_AFTER);
         append(txtPass);
 
-        append(new Spacer(getWidth(), 6));
+        append(new Spacer(getWidth(), 10));
 
-        // Hint
+        // ---- Login button visual ----
+        StringItem btnLogin = new StringItem(null,
+            " +------------------+\n"
+          + " |      LOGIN       |\n"
+          + " +------------------+\n");
+        btnLogin.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_BOLD, Font.SIZE_MEDIUM));
+        btnLogin.setLayout(Item.LAYOUT_CENTER | Item.LAYOUT_NEWLINE_AFTER);
+        append(btnLogin);
+
+        append(new Spacer(getWidth(), 8));
+
+        // ---- Hint ----
         StringItem hint = new StringItem(null,
-            "Admin : kel5 / abcd\n" +
-            "Pasien: dosen / hijk");
+            "  Admin  : kel5 / abcd\n"
+          + "  Pasien : dosen / hijk\n");
         hint.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_PLAIN, Font.SIZE_SMALL));
-        hint.setLayout(Item.LAYOUT_CENTER | Item.LAYOUT_NEWLINE_AFTER);
+        hint.setLayout(Item.LAYOUT_LEFT | Item.LAYOUT_NEWLINE_AFTER);
         append(hint);
 
-        // Commands
-        cmdMasuk   = new Command("Masuk", Command.OK, 1);
+        // ---- Commands ----
+        cmdMasuk   = new Command("Login", Command.OK, 1);
         cmdKembali = new Command("Kembali", Command.BACK, 2);
         addCommand(cmdMasuk);
         addCommand(cmdKembali);

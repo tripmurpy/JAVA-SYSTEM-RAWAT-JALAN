@@ -3,90 +3,111 @@ package ui;
 import javax.microedition.lcdui.*;
 import model.Antrian;
 import model.Pasien;
+import model.Pembayaran;
+import service.PembayaranService;
 
 /**
- * Patient status view — shows queue position and current status.
- * Clean, like an airport flight status board.
+ * Patient status — matches Stitch design #5 "Informasi Pasien".
+ * Clean card layout with field labels, bordered sections, and payment status.
  */
 public class PasienStatusForm extends Form implements CommandListener {
 
     private Command cmdKembali;
+    private Command cmdBayar;
+    private Antrian antrian;
 
-    public PasienStatusForm(Antrian antrian, Pasien pasien, int posisi, int totalMenunggu) {
-        super("Status Antrian");
+    public PasienStatusForm(Antrian antrian, Pasien pasien, int posisi, int total) {
+        super("Informasi Pasien");
 
-        // Status icon + label
-        String statusLabel;
-        String statusEmoji;
-        String statusMsg;
+        this.antrian = antrian;
 
-        String status = antrian.getStatus();
-        if ("Menunggu".equals(status)) {
-            statusEmoji = "[..]";
-            statusLabel = "MENUNGGU";
-            statusMsg = "Anda berada di posisi " + posisi
-                + " dari " + totalMenunggu + " orang.\n"
-                + "Mohon tunggu panggilan.";
-        } else if ("Diperiksa".equals(status)) {
-            statusEmoji = "[>>]";
-            statusLabel = "SEDANG DIPERIKSA";
-            statusMsg = "Silakan masuk ke ruang\n"
-                + "periksa dokter.";
-        } else {
-            statusEmoji = "[OK]";
-            statusLabel = "SELESAI";
-            statusMsg = "Pemeriksaan sudah selesai.\n"
-                + "Terima kasih.";
-        }
-
-        // --- Queue card ---
+        // ---- Header Card ----
         StringItem header = new StringItem(null,
             "\n"
-          + "  ========================\n"
-          + "       NOMOR ANDA\n"
-          + "  ========================\n\n");
+          + "  +==  INFORMASI PASIEN  ==+\n\n");
         header.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_BOLD, Font.SIZE_MEDIUM));
+        header.setLayout(Item.LAYOUT_LEFT | Item.LAYOUT_NEWLINE_AFTER);
         append(header);
 
-        StringItem bigNumber = new StringItem(null,
-            "            " + antrian.getNoUrut() + "\n\n");
-        bigNumber.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_BOLD, Font.SIZE_LARGE));
-        append(bigNumber);
+        // ---- Patient Info Card ----
+        String nama = pasien.getNama() != null ? pasien.getNama() : "-";
+        String noUrut = formatNoUrut(antrian.getNoUrut());
+        String status = antrian.getStatus() != null ? antrian.getStatus() : "-";
+        String dokter = antrian.getDokter() != null && antrian.getDokter().getNama() != null
+                        ? antrian.getDokter().getNama() : "-";
+        String poli = antrian.getDokter() != null && antrian.getDokter().getSpesialisasi() != null
+                      ? antrian.getDokter().getSpesialisasi() : "-";
 
-        // Status badge
-        StringItem badge = new StringItem(null,
-            "     " + statusEmoji + " " + statusLabel + "\n\n");
-        badge.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_BOLD, Font.SIZE_MEDIUM));
-        append(badge);
+        StringItem info = new StringItem(null,
+            "  +------------------------+\n"
+          + "  | Nama:                  |\n"
+          + "  |  " + nama + "\n"
+          + "  |                        |\n"
+          + "  | No. Antrian:           |\n"
+          + "  |  " + noUrut + "\n"
+          + "  |                        |\n"
+          + "  | Status:                |\n"
+          + "  |  [" + status + "]\n"
+          + "  |                        |\n"
+          + "  | Poli:                  |\n"
+          + "  |  " + poli + "\n"
+          + "  |                        |\n"
+          + "  | Dokter:                |\n"
+          + "  |  " + dokter + "\n"
+          + "  +------------------------+\n\n");
+        info.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_PLAIN, Font.SIZE_SMALL));
+        info.setLayout(Item.LAYOUT_LEFT | Item.LAYOUT_NEWLINE_AFTER);
+        append(info);
 
-        // Divider
-        StringItem div = new StringItem(null,
-            "  ------------------------\n\n");
-        div.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_PLAIN, Font.SIZE_SMALL));
-        append(div);
+        // ---- Queue position ----
+        if ("Menunggu".equals(status) && posisi > 0) {
+            StringItem posisiInfo = new StringItem(null,
+                "  Posisi Anda: " + posisi + " dari " + total + "\n\n");
+            posisiInfo.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_BOLD, Font.SIZE_MEDIUM));
+            posisiInfo.setLayout(Item.LAYOUT_LEFT | Item.LAYOUT_NEWLINE_AFTER);
+            append(posisiInfo);
+        }
 
-        // Details
-        StringItem details = new StringItem(null,
-            "  Nama   : " + pasien.getNama() + "\n"
-          + "  Dokter : " + antrian.getDokter().getNama() + "\n\n");
-        details.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_PLAIN, Font.SIZE_MEDIUM));
-        append(details);
+        // ---- Payment status ----
+        PembayaranService pembSvc = new PembayaranService();
+        Pembayaran pembayaran = pembSvc.ambilByAntrianId(antrian.getIdAntrian());
 
-        // Status message
-        StringItem msg = new StringItem(null,
-            "  " + statusMsg + "\n");
-        msg.setFont(Font.getFont(Font.FACE_PROPORTIONAL, Font.STYLE_ITALIC, Font.SIZE_SMALL));
-        append(msg);
+        String pembayaranStatus = "Belum Bayar";
+        if (pembayaran != null && pembayaran.isStatusLunas()) {
+            pembayaranStatus = "Lunas";
+        }
 
-        // Command
-        cmdKembali = new Command("Kembali", Command.BACK, 1);
+        StringItem payInfo = new StringItem(null,
+            "  +---  PEMBAYARAN  ------+\n"
+          + "  | Status: [" + pembayaranStatus + "]\n"
+          + "  +-----------------------+\n\n");
+        payInfo.setFont(Font.getFont(Font.FACE_MONOSPACE, Font.STYLE_PLAIN, Font.SIZE_SMALL));
+        payInfo.setLayout(Item.LAYOUT_LEFT | Item.LAYOUT_NEWLINE_AFTER);
+        append(payInfo);
+
+        // ---- Commands ----
+        cmdBayar   = new Command("Bayar", Command.SCREEN, 1);
+        cmdKembali = new Command("Kembali", Command.BACK, 2);
+        if (pembayaran == null || !pembayaran.isStatusLunas()) {
+            addCommand(cmdBayar);
+        }
         addCommand(cmdKembali);
         setCommandListener(this);
     }
 
     public void commandAction(Command c, Displayable d) {
-        if (c == cmdKembali) {
+        if (c == cmdBayar) {
+            ScreenManager.show(new PembayaranMethodForm(antrian));
+        } else if (c == cmdKembali) {
             ScreenManager.show(new PasienMenuForm());
         }
+    }
+
+    private String formatNoUrut(int no) {
+        String num;
+        if (no < 10)       num = "00" + no;
+        else if (no < 100) num = "0" + no;
+        else               num = String.valueOf(no);
+        return "#" + num;
     }
 }

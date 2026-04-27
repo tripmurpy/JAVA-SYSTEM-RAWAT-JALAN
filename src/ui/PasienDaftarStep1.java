@@ -6,8 +6,8 @@ import model.Pasien;
 import storage.PasienStorage;
 
 /**
- * Step 1: Pilih siapa Anda.
- * One task per screen — Apple style.
+ * Step 1: Pilih Identitas — matches Stitch style.
+ * Clean bordered list with patient names.
  */
 public class PasienDaftarStep1 extends List implements CommandListener {
 
@@ -17,14 +17,14 @@ public class PasienDaftarStep1 extends List implements CommandListener {
     public PasienDaftarStep1() {
         super("Siapa Anda?", List.IMPLICIT);
 
-        setTicker(new Ticker("Langkah 1 dari 2"));
+        setTicker(new Ticker("Langkah 1 dari 2 - Pilih identitas Anda"));
 
         PasienStorage storage = new PasienStorage();
         daftarPasien = storage.ambilSemua();
 
         for (int i = 0; i < daftarPasien.size(); i++) {
             Pasien p = (Pasien) daftarPasien.elementAt(i);
-            append(p.getNama(), null);
+            append((i + 1) + ". " + p.getNama(), null);
         }
 
         cmdKembali = new Command("Batal", Command.BACK, 1);
