@@ -9,8 +9,8 @@ import javax.microedition.lcdui.Graphics;
 public abstract class BaseScreen {
 
     protected UICanvas canvas;
-    protected int width;
-    protected int height;
+    protected int width = 240;  // Default sane dimensions
+    protected int height = 320;
     protected int contentY;     // y offset below title bar
     protected int contentH;     // available height between title and command bar
     protected int scrollY = 0;  // vertical scroll offset
@@ -67,6 +67,32 @@ public abstract class BaseScreen {
     public void onShow() {
         scrollY = 0;
         selectedIndex = 0;
+        updateDimensions(); // Force update on show
+    }
+
+    /**
+     * Update width/height from canvas safely.
+     */
+    protected void updateDimensions() {
+        if (canvas != null) {
+            int w = canvas.getWidth();
+            int h = canvas.getHeight();
+            if (w > 0) this.width = w;
+            if (h > 0) this.height = h;
+            this.contentY = UITheme.TITLE_HEIGHT;
+            this.contentH = height - UITheme.TITLE_HEIGHT - UITheme.CMD_HEIGHT;
+        }
+    }
+
+    /**
+     * Check if a pointer click hit the soft key area.
+     * Uses a very generous area at the bottom of the screen.
+     */
+    protected boolean isSoftKeyHit(int x, int y) {
+        updateDimensions(); 
+        // Generous hitbox for the entire bottom command bar area
+        // CMD_HEIGHT is 24, we add 20px margin above it
+        return y >= (height - UITheme.CMD_HEIGHT - 20);
     }
 
     /**

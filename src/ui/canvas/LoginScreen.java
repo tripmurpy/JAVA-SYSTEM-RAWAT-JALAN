@@ -41,6 +41,10 @@ public class LoginScreen extends BaseScreen {
     public String getRightCommand() { return "Select"; }
 
     public void paint(Graphics g) {
+        // Update dimensions
+        this.width = canvas.getWidth();
+        this.height = canvas.getHeight();
+
         int y = drawFrame(g);
         setContentClip(g);
 
@@ -138,7 +142,7 @@ public class LoginScreen extends BaseScreen {
         int btnX = (width - btnW) / 2;
 
         if (focusField == 2) {
-            g.setColor(UITheme.COLOR_BORDER);
+            g.setColor(UITheme.COLOR_SELECT);
             g.fillRect(btnX, py, btnW, btnH);
             g.setColor(UITheme.COLOR_WHITE);
         } else {
@@ -146,6 +150,7 @@ public class LoginScreen extends BaseScreen {
             g.fillRect(btnX, py, btnW, btnH);
             g.setColor(UITheme.COLOR_BORDER);
             g.drawRect(btnX, py, btnW, btnH);
+            g.setColor(UITheme.COLOR_TEXT);
         }
         g.setFont(UITheme.FONT_LARGE_BOLD);
         g.drawString("LOGIN", cx, py + 7, Graphics.TOP | Graphics.HCENTER);
@@ -155,61 +160,76 @@ public class LoginScreen extends BaseScreen {
     }
 
     public void keyPressed(int keyCode) {
-        int gameAction = canvas.getGameAction(keyCode);
+        int gameAction = 0;
+        try {
+            gameAction = canvas.getGameAction(keyCode);
+        } catch (Exception e) {}
 
-        if (gameAction == GameCanvas.UP) {
+        if (gameAction == GameCanvas.UP || keyCode == -1 || keyCode == '2') {
             if (focusField > 0) focusField--;
-        } else if (gameAction == GameCanvas.DOWN) {
+        } else if (gameAction == GameCanvas.DOWN || keyCode == -2 || keyCode == '8') {
             if (focusField < 2) focusField++;
         } else if (keyCode == -6) { // left soft key = Back
             canvas.showScreen(new WelcomeScreen());
-        } else if (gameAction == GameCanvas.FIRE || keyCode == -5 || keyCode == 10 || keyCode == 13) {
+        } else if (gameAction == GameCanvas.FIRE || keyCode == -5 || keyCode == 10 || keyCode == 13 || keyCode == '5') {
             handleAction();
         } else if (keyCode == -7) { // right soft key = Select
             handleAction();
         }
+        canvas.render();
     }
 
     public void pointerPressed(int x, int y) {
-        int py = UITheme.TITLE_HEIGHT + UITheme.PAD - scrollY;
+        updateDimensions();
+        
+        // Soft key areas
+        if (isSoftKeyHit(x, y)) {
+            if (x < width / 2) {
+                canvas.showScreen(new WelcomeScreen()); // Back
+            } else {
+                handleAction(); // Select
+            }
+            return;
+        }
+
+        // We use a relative py starting from content area
+        int startY = UITheme.TITLE_HEIGHT + UITheme.PAD - scrollY;
+        int py = startY;
+        
+        // Skip icon and clinic name area (approx 100px total)
         py += 30 + 4; // icon
         py += UITheme.FONT_SMALL_BOLD.getHeight() * 2 + UITheme.PAD_LARGE; // name
 
         int fieldW = width - UITheme.PAD * 2;
-        int inputH = UITheme.FONT_BODY.getHeight() + 10;
+        int inputH = 50; // VERY tall hitbox for fields
 
         // Username field
-        int userY = py + UITheme.FONT_BODY_BOLD.getHeight() + 4;
-        if (x >= UITheme.PAD && x <= UITheme.PAD + fieldW &&
-            y >= userY && y <= userY + inputH) {
+        int userLabelH = UITheme.FONT_BODY_BOLD.getHeight() + 4;
+        if (y >= py && y <= py + userLabelH + inputH) {
             focusField = 0;
-            openTextInput("Username", username, false);
+            openTextInput(isAdmin ? "Username" : "No. Rekam Medis", username, false);
             return;
         }
-        py = userY + inputH + UITheme.PAD;
+        py += userLabelH + inputH + UITheme.PAD;
 
         // Password field
-        int passY = py + UITheme.FONT_BODY_BOLD.getHeight() + 4;
-        if (x >= UITheme.PAD && x <= UITheme.PAD + fieldW &&
-            y >= passY && y <= passY + inputH) {
+        int passLabelH = UITheme.FONT_BODY_BOLD.getHeight() + 4;
+        if (y >= py && y <= py + passLabelH + inputH) {
             focusField = 1;
             openTextInput("PIN", password, true);
             return;
         }
-        py = passY + inputH + UITheme.PAD_LARGE;
+        py += passLabelH + inputH + UITheme.PAD_LARGE;
 
-        // Login button
-        int btnH = 45;
-        if (x >= UITheme.PAD && x <= UITheme.PAD + fieldW &&
-            y >= py && y <= py + btnH) {
+        // Login button (Bigger hitbox)
+        int btnW = 150; 
+        int btnH = 60;
+        int btnX = (width - btnW) / 2;
+        // Accept clicks in a wide horizontal band for the button
+        if (y >= py - 10 && y <= py + btnH + 20) {
             focusField = 2;
             doLogin();
             return;
-        }
-
-        // Back command (left soft key area)
-        if (y >= height - UITheme.CMD_HEIGHT && x < width / 2) {
-            canvas.showScreen(new WelcomeScreen());
         }
     }
 

@@ -51,6 +51,9 @@ public class AdminDashScreen extends BaseScreen {
     public String getRightCommand() { return "Logout"; }
 
     public void paint(Graphics g) {
+        this.width = canvas.getWidth();
+        this.height = canvas.getHeight();
+        
         int y = drawFrame(g);
         setContentClip(g);
 
@@ -103,31 +106,71 @@ public class AdminDashScreen extends BaseScreen {
     }
 
     public void keyPressed(int keyCode) {
-        int gameAction = canvas.getGameAction(keyCode);
+        int gameAction = 0;
+        try { gameAction = canvas.getGameAction(keyCode); } catch (Exception e) {}
 
-        if (gameAction == GameCanvas.UP) {
+        if (gameAction == GameCanvas.UP || keyCode == -1 || keyCode == '2') {
             selectUp();
-        } else if (gameAction == GameCanvas.DOWN) {
+        } else if (gameAction == GameCanvas.DOWN || keyCode == -2 || keyCode == '8') {
             selectDown();
-        } else if (gameAction == GameCanvas.FIRE || keyCode == -5 || keyCode == -6) {
-            switch (selectedIndex) {
-                case 0: // Monitor Pasien
-                    canvas.showScreen(new QueueListScreen());
-                    break;
-                case 1: // Kelola Pembayaran
-                    canvas.showScreen(new PaymentListScreen());
-                    break;
-                case 2: // Antrean Resep
-                    canvas.showScreen(new PrescriptionQueueScreen());
-                    break;
-                case 3: // Logout
-                    LoginService.logout();
-                    canvas.showScreen(new WelcomeScreen());
-                    break;
-            }
-        } else if (keyCode == -7) { // right soft key
+        } else if (keyCode >= '1' && keyCode <= '4') {
+            selectedIndex = keyCode - '1';
+            handleSelection();
+        } else if (gameAction == GameCanvas.FIRE || keyCode == -5 || keyCode == -6 || keyCode == '5') {
+            handleSelection();
+        } else if (keyCode == -7) { // right soft key = Logout
             LoginService.logout();
             canvas.showScreen(new WelcomeScreen());
+        }
+        canvas.render();
+    }
+
+    public void pointerPressed(int x, int y) {
+        updateDimensions();
+        
+        // Soft key areas
+        if (isSoftKeyHit(x, y)) {
+            if (x < width / 2) handleSelection(); // Left = Pilih
+            else {
+                LoginService.logout();
+                canvas.showScreen(new WelcomeScreen()); // Right = Logout
+            }
+            return;
+        }
+
+        // Stats card skip area
+        int yOff = contentY + UITheme.PAD - scrollY;
+        int cardH = UITheme.FONT_BODY_BOLD.getHeight() * 5 + UITheme.PAD * 3;
+        yOff += cardH + UITheme.PAD;
+        yOff += UITheme.PAD; // divider
+
+        int itemH = UITheme.FONT_BODY_BOLD.getHeight() + UITheme.PAD * 2;
+        for (int i = 0; i < MENU_ITEMS.length; i++) {
+            int itemY = yOff + i * (itemH + UITheme.PAD_SMALL);
+            // Generous vertical hitbox
+            if (y >= itemY - 5 && y <= itemY + itemH + 5) {
+                selectedIndex = i;
+                handleSelection();
+                return;
+            }
+        }
+    }
+
+    private void handleSelection() {
+        switch (selectedIndex) {
+            case 0: // Monitor Pasien
+                canvas.showScreen(new QueueListScreen());
+                break;
+            case 1: // Kelola Pembayaran
+                canvas.showScreen(new PaymentListScreen());
+                break;
+            case 2: // Antrean Resep
+                canvas.showScreen(new PrescriptionQueueScreen());
+                break;
+            case 3: // Logout
+                LoginService.logout();
+                canvas.showScreen(new WelcomeScreen());
+                break;
         }
     }
 }

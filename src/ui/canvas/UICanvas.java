@@ -13,6 +13,7 @@ public class UICanvas extends GameCanvas implements Runnable {
     private BaseScreen currentScreen;
     private boolean running = true;
     private Thread renderThread;
+    private int lastClickX = -10, lastClickY = -10;
 
     public UICanvas() {
         super(false);  // suppress default key events
@@ -65,6 +66,13 @@ public class UICanvas extends GameCanvas implements Runnable {
 
         Graphics g = getGraphics();
         currentScreen.paint(g);
+        
+        // Debug: draw click marker
+        if (lastClickX >= 0) {
+            g.setColor(0xFF0000); // Red
+            g.fillArc(lastClickX - 3, lastClickY - 3, 6, 6, 0, 360);
+        }
+        
         flushGraphics();
     }
 
@@ -93,6 +101,8 @@ public class UICanvas extends GameCanvas implements Runnable {
     }
 
     protected void pointerPressed(int x, int y) {
+        lastClickX = x;
+        lastClickY = y;
         if (currentScreen != null) {
             currentScreen.pointerPressed(x, y);
             render();
@@ -102,6 +112,16 @@ public class UICanvas extends GameCanvas implements Runnable {
     protected void pointerReleased(int x, int y) {
         if (currentScreen != null) {
             currentScreen.pointerReleased(x, y);
+            render();
+        }
+    }
+
+    /**
+     * Handle canvas size changes (e.g. on rotation or emulator init).
+     */
+    protected void sizeChanged(int w, int h) {
+        if (currentScreen != null) {
+            currentScreen.setCanvas(this);
             render();
         }
     }
